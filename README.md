@@ -1,0 +1,46 @@
+# tufman2R <img src="man/figures/logo.png" align="right" height="120" alt="" />
+
+An R client for the Tufman2 reporting API used by SPC's Oceanic
+Fisheries Programme — authenticate, list available reports, and
+download report data, with a YAML-based bundle workflow for recurring
+multi-report pulls.
+
+## Installation
+
+```r
+# install.packages("remotes")
+remotes::install_github("git@github.com:PacificCommunity/tufman2R")
+```
+
+## Setup
+
+Credentials are read from environment variables, never hardcoded.
+Run this once for setup instructions:
+
+```r
+tufman2R::tuf_setup_help()
+```
+
+which walks you through adding `TUF_USER`, `TUF_PASSWORD`, and
+`TUF_COUNTRY` to your `.Renviron` file via `usethis::edit_r_environ()`.
+
+## Quick example
+
+```r
+library(tufman2R)
+
+reports <- tuf_list_reports()
+
+selected <- tuf_get_report_attributes(c(3605, 3083))
+
+data <- tuf_get_report_data(
+  selected,
+  attrs = list(flag_code = "FJ", year = 2024),
+  save_folder = "data/"
+)
+```
+
+See `vignette("getting-started")` for a full walkthrough, and
+`vignette("report-bundles")` for defining a recurring set of reports
+as a single YAML file.
+

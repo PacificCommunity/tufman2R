@@ -1,0 +1,96 @@
+---
+title: "Getting started with tufman2R"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Getting started with tufman2R}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", eval = FALSE)
+```
+
+## Credentials
+
+`tufman2R` never asks for your Tufman2 username or password directly —
+it reads them from environment variables set in your `.Renviron` file,
+the same file R itself reads on startup. This keeps credentials out of
+scripts and out of anything you might commit to git.
+
+```{r}
+tufman2R::tuf_setup_help()
+```
+
+This prints the three lines to add:
+
+```
+TUF_USER=your.email@spc.int
+TUF_PASSWORD=your_password
+TUF_COUNTRY=your_default_country_code
+```
+
+Run `usethis::edit_r_environ()` to open the right file, paste those in
+with your real values, save, and **restart R** so the new environment
+variables take effect.
+
+## Authenticate
+
+```{r}
+library(tufman2R)
+
+tuf_authenticate()
+```
+
+You won't normally need to call this directly — every other function
+in the package calls [tuf_token()] internally, which authenticates
+automatically the first time and reuses a cached token (valid for an
+hour) after that.
+
+## List the reports you can access
+
+```{r}
+reports <- tuf_list_reports()
+head(reports)
+```
+
+This is fast — one API call — but doesn't include each report's filter
+attributes (things like `flag_code` or `year`), since fetching those
+requires a separate call *per report*.
+
+## Fetch attributes for the reports you actually want
+
+```{r}
+selected <- tuf_get_report_attributes(c(3605, 3083))
+selected$report_attrs
+```
+
+Only fetch attributes for reports you're actually going to download —
+running this against every report the account can see is unnecessarily
+slow.
+
+## Download the data
+
+```{r}
+attrs <- list(flag_code = "FJ", year = 2024)
+
+data <- tuf_get_report_data(selected, attrs, save_folder = "data/")
+
+data[["101"]]
+```
+
+Each report only receives the attributes it actually declares — extra
+names in `attrs` that a given report doesn't recognize are simply not
+sent for that report, so it's safe to pass one shared `attrs` list
+across several different reports at once.
+
+Re-running this with the same `save_folder` reuses the cached CSVs by
+default rather than re-downloading — pass `overwrite = TRUE` to force
+a fresh pull.
+
+## Next steps
+
+If you're pulling the same set of reports on a recurring basis (an
+annual report, say), see `vignette("report-bundles")` for a YAML-based
+way to define that once and re-run it every year with just a year and
+country changed.

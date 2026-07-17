@@ -1,0 +1,111 @@
+---
+title: "Report bundles"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Report bundles}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", eval = FALSE)
+```
+
+If you pull the same set of reports on a recurring basis — an annual
+report, say — re-typing report IDs and attrs every time invites drift
+and typos. A **bundle** is a YAML file that defines, once, exactly
+which reports you need and which attributes each one takes.
+
+## Why YAML, not R code
+
+A bundle file is meant to live in *your* reporting project, not inside
+`tufman2R` itself — it's config, not package code. Keeping it as plain
+YAML also means it's easy to review in a diff, and easy for a
+colleague to edit without knowing R.
+
+## Anatomy of a bundle file
+
+```yaml
+country_code: {{country_code}}
+save_folder: data/scidata_{{report_year}}
+
+reports:
+  - user_report_id: 3616
+    attrs:
+      flag_code: {{country_code}}
+      year: {{report_year}}
+      
+  - user_report_id: 3605
+```
+
+A few things worth noting:
+
+- **Each report gets its own explicit `attrs`.** This is what replaces
+  hardcoded, report-specific exceptions in code: instead of writing
+  "strip out `flag_code` for this one report," you simply don't list
+  `flag_code` for that report's entry.
+- **A report with no filtering needs at all** (like `105` above) just
+  omits `attrs` entirely.
+- **`{{report_year}}` and `{{country_code}}` are placeholders**,
+  substituted before the file is parsed as YAML.
+
+## Reading a bundle
+
+```{r}
+library(tufman2R)
+
+bundle <- tuf_read_bundle(
+  "scidata_bundle.yaml",
+  report_year = 2025,
+  country_code = "FJ"
+)
+```
+
+`country_code` defaults to your own `TUF_COUNTRY` environment variable
+if you don't pass one explicitly — so a bundle file that uses
+`{{country_code}}` stays correct no matter who runs it. Nobody's
+country ever ends up hardcoded into a file that might get shared or
+version-controlled.
+
+## Running it
+
+```{r}
+all_data <- tuf_get_report_bundle(bundle)
+
+all_data[["3605"]]
+```
+
+This resolves every `user_report_id` to its GUID internally (one
+metadata call covering the whole bundle, not one per report), then
+downloads each report's data using its own declared `attrs`.
+
+## Refreshing vs. reusing cached data
+
+By default, re-running a bundle reuses whatever's already been
+downloaded to `save_folder`, rather than re-fetching from Tufman2:
+
+```{r}
+# Reuses cached CSVs if present
+all_data <- tuf_get_report_bundle(bundle)
+
+# Forces a fresh download of every report in the bundle
+all_data <- tuf_get_report_bundle(bundle, overwrite = TRUE)
+```
+
+## A note on trust vs. verification
+
+Tufman2's own declared attributes for a report aren't always reliable
+— a report can genuinely require an attribute (like `year`) even when
+its metadata claims none are needed. `tuf_get_report_bundle()` warns
+you if a bundle supplies an attribute a report doesn't recognize, but
+it can't warn you about the opposite case (a report silently needing
+something you didn't provide). The only real defense is testing each
+new report once, e.g.:
+
+```{r}
+meta <- tuf_get_report_attributes(3083)
+test <- tuf_get_report_data(meta, attrs = list())
+```
+
+and recording what you find as a comment in the bundle file itself, so
+that knowledge doesn't have to be rediscovered later.

@@ -1,0 +1,33 @@
+# Example report bundle definition.
+#
+# This is a TEMPLATE — copy it into your actual reporting project
+# (e.g. the SciData 2026 repo, or a country-report repo) and adjust
+# the report IDs and attrs to match what that specific report needs.
+# It does NOT belong inside the tufman2R package itself.
+#
+# {{report_year}} below is a placeholder — it gets filled in at read
+# time via tuf_read_bundle(path, report_year = 2024), rather than
+# being hardcoded here.
+#
+# Each report gets its own explicit `attrs`. This is what replaces the
+# old guid-based exceptions: instead of code saying "remove flag_code
+# for this specific guid," you just don't list flag_code for that
+# report's entry below.
+
+country_code: {{country_code}}
+save_folder: data/scidata_{{report_year}}_{{country_code}}
+
+reports:
+  - user_report_id: 3605
+  - user_report_id: 3083
+    attrs:
+      flag_code: {{country_code}}
+      year: {{report_year}} 
+  - user_report_id: 3616
+    attrs:
+      flag_code: {{country_code}}
+      year: {{report_year}}
+  - user_report_id: 3590
+    attrs:
+      min_year: 2000
+  - user_report_id: 3597

@@ -1,0 +1,11 @@
+# Copy the lines below into your REAL .Renviron file — do not rename
+# this file to .Renviron and commit it, it's just a template.
+#
+# Easiest way to open the right file:
+#   usethis::edit_r_environ()
+#
+# Then paste these in (no quotes needed), save, and restart R.
+
+TUF_USER=your.email@spc.int
+TUF_PASSWORD=your_password
+TUF_COUNTRY=your_default_country_code

@@ -1,0 +1,29 @@
+Package: tufman2R
+Title: Access Tufman2 Reporting Data
+Version: 0.0.0.9000
+Authors@R: 
+    person("Jessica Leiria Schattschneider", "", email = "jessicals@spc.int", role = c("aut", "cre"))
+Description: Provides a client for authenticating with and retrieving
+    report data from the Tufman2 API used by SPC's Oceanic Fisheries
+    Programme.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+Imports: 
+    httr2,
+    cli,
+    rappdirs,
+    dplyr,
+    janitor,
+    purrr,
+    jsonlite,
+    utils,
+    yaml,
+    glue
+Suggests:
+    knitr,
+    rmarkdown,
+    testthat (>= 3.0.0)
+VignetteBuilder: knitr
+Config/testthat/edition: 3
+Config/roxygen2/version: 8.0.0
