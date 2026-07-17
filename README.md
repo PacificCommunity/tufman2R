@@ -1,8 +1,9 @@
 # tufman2R <img src="man/figures/logo.png" align="right" height="120" alt="" />
 
-An R client for the Tufman2 reporting API used by SPC's Oceanic
-Fisheries Programme — authenticate, list available reports, and
-download report data, with a YAML-based bundle workflow for recurring
+An R package for accessing Tufman2 reports via API requests. The package is developed
+by the SPC's FAME-Data Management Team. Tufman 2 users can use this package to authenticate, 
+list available reports, and
+download report data. A YAML-based bundle workflow is available for recurring
 multi-report pulls.
 
 ## Installation
