@@ -6,7 +6,7 @@ Authors@R:
 Description: Provides a client for authenticating with and retrieving
     report data from the Tufman2 API used by SPC's Oceanic Fisheries
     Programme.
-License: MIT + file LICENSE
+License: file LICENSE
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 Imports: 
