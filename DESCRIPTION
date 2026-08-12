@@ -19,7 +19,8 @@ Imports:
     jsonlite,
     utils,
     yaml,
-    glue
+    glue,
+    usethis
 Suggests:
     knitr,
     rmarkdown,

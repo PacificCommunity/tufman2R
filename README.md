@@ -38,7 +38,7 @@ data <- tuf_get_report_data(
   selected,
   attrs = list(flag_code = "FJ", year = 2024),
   save_folder = "data/"
-)
+) # use `overwrite = TRUE` if you want to make sure you are overwriting any existing csv already saved locally from other runs.
 ```
 
 See `vignette("getting-started")` for a full walkthrough, and
