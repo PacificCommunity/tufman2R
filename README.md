@@ -10,7 +10,7 @@ multi-report pulls.
 
 ```r
 # install.packages("remotes")
-remotes::install_github("git@github.com:PacificCommunity/tufman2R")
+remotes::install_github("git@github.com:PacificCommunity/tufman2R", build_vignettes = TRUE)
 ```
 
 ## Setup
